@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>보는 AI, 그리는 AI를 넘어 '행동하는 AI'의 시대로 | Physical AI Introduce</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'dark-bg': '#020617',
+            'dark-fg': '#f8fafc',
+            'cyan-glow': '#00ff87',
+            'blue-glow': '#1d4ed8',
+            'barrier-red': '#ef4444',
+            'success-green': '#10b981',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #020617;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #0f172a;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(16, 185, 129, 0.4);
+    }
+
+    /* Cyber Grid */
+    .cyber-grid {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(0, 255, 135, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 255, 135, 0.02) 1px, transparent 1px);
+    }
+
+    /* Glassmorphism Panel */
+    .glass-panel {
+      background: rgba(7, 12, 31, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 255, 135, 0.06);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+    }
+    .glass-panel:hover {
+      border-color: rgba(0, 255, 135, 0.25);
+      box-shadow: 0 8px 32px 0 rgba(0, 255, 135, 0.03);
+    }
+
+    /* Text Glows */
+    .glow-text-cyan {
+      text-shadow: 0 0 10px rgba(0, 255, 135, 0.4), 0 0 2px rgba(0, 255, 135, 0.8);
+    }
+    .glow-text-red {
+      text-shadow: 0 0 10px rgba(239, 68, 68, 0.4), 0 0 2px rgba(239, 68, 68, 0.8);
+    }
+
+    /* Scanline */
+    @keyframes scanline {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+    .scanline::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 255, 135, 0.02) 10%,
+        rgba(0, 255, 135, 0.05) 50%,
+        rgba(0, 255, 135, 0.02) 90%,
+        transparent 100%
+      );
+      animation: scanline 8s linear infinite;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-dark-bg text-dark-fg flex flex-col font-sans selection:bg-cyan-glow/30 selection:text-white overflow-x-hidden relative min-h-screen">
+
+  <!-- Premium Header -->
+  <header class="fixed top-0 left-0 w-full z-50 glass-panel border-b border-gray-800/40 backdrop-blur-md px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="p-1.5 rounded-lg bg-cyan-glow/10 border border-cyan-glow/20 text-cyan-glow">
+        <i data-lucide="cpu" class="w-[18px] h-[18px] animate-pulse"></i>
+      </div>
+      <span class="font-mono text-sm font-bold tracking-widest text-white uppercase">
+        PHYSICAL_AI
+      </span>
+    </div>
+    
+    <nav class="hidden md:flex items-center gap-8 text-xs font-mono tracking-wider text-gray-400">
+      <a href="#" class="hover:text-cyan-glow transition-colors duration-250">INTRO</a>
+      <a href="#core-tech" class="hover:text-cyan-glow transition-colors duration-250">CORE_TECH</a>
+      <a href="#applications" class="hover:text-cyan-glow transition-colors duration-250">APPLICATIONS</a>
+      <a href="#barriers" class="hover:text-cyan-glow transition-colors duration-250">BARRIERS</a>
+      <a href="#roadmap" class="hover:text-cyan-glow transition-colors duration-250">ROADMAP</a>
+      <a href="#qna" class="hover:text-cyan-glow transition-colors duration-250">Q&A_BOARD</a>
+    </nav>
+    
+    <div class="flex items-center gap-1.5 font-mono text-[10px] text-gray-500 bg-gray-950/60 px-3 py-1.5 rounded border border-gray-800/60">
+      <i data-lucide="terminal" class="w-2.5 h-2.5 text-cyan-glow"></i>
+      <span>SYS_STATUS: NOMINAL</span>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="flex-1 w-full flex flex-col">
+    
+    <!-- 1. HERO SECTION -->
+    <section id="intro" class="relative w-full h-screen flex flex-col justify-center items-center overflow-hidden bg-black text-white px-4 md:px-8 select-none">
+      <canvas id="hero-canvas" class="absolute top-0 left-0 w-full h-full pointer-events-none z-0 opacity-80"></canvas>
+      <div class="absolute inset-0 cyber-grid opacity-20 pointer-events-none z-1"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-dark-bg via-transparent to-black/50 pointer-events-none z-1"></div>
+
+      <div class="absolute top-1/4 left-10 md:left-24 text-xs font-mono tracking-widest text-cyan-glow/40 uppercase hidden sm:block">
+        [ SYSTEM: INITIATED ]<br/>
+        REALWORLD_LINK: TRUE
+      </div>
+      <div class="absolute bottom-1/4 right-10 md:right-24 text-xs font-mono tracking-widest text-cyan-glow/40 text-right uppercase hidden sm:block">
+        PHYSICS_MATRIX: ACTIVE<br/>
+        GRAVITY: 9.81 m/s²
+      </div>
+
+      <div class="relative z-10 text-center max-w-5xl mx-auto flex flex-col items-center">
+        <div class="mb-3 opacity-0 transform translate-y-8 transition-all duration-1000 ease-out" id="hero-badge">
+          <span class="px-3 py-1 text-xs md:text-sm font-mono tracking-widest border border-cyan-glow/30 rounded-full bg-cyan-glow/10 text-cyan-glow uppercase">
+            Physical AI Paradigm Shift
+          </span>
+        </div>
+
+        <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-8 leading-tight text-white glow-text-cyan px-2 opacity-0 transform translate-y-8 transition-all duration-1000 ease-out delay-200" id="hero-title">
+          보는 AI, 그리는 AI를 넘어<br/>
+          <span class="text-cyan-glow">'행동하는 AI'</span>의 시대로
+        </h1>
+
+        <p class="text-base md:text-xl text-gray-300 max-w-3xl leading-relaxed font-light px-4 opacity-0 transition-all duration-1000 ease-out delay-500" id="hero-desc">
+          가상 컴퓨팅 공간에서만 머물던 데이터가 현실의 물리 법칙(중력, 마찰)을 만나 실제 세상(Real World)을 움직이기 시작했습니다.
+        </p>
+
+        <p class="text-xs md:text-sm text-cyan-glow/85 max-w-2xl leading-relaxed font-mono mt-6 px-4 border-t border-cyan-glow/20 pt-4 opacity-0 transition-all duration-1000 ease-out delay-700" id="hero-school">
+          [로봇소프트웨어과의 전문적 시선] 물리 세계의 실시간 임베디드 AI 제어와 고정밀 모터 반사 제어, 
+          가상 물리 시뮬레이터(Sim2Real 폐루프)를 결합하여 실제 동작하는 피지컬 AI 시스템의 한계를 돌파합니다.
+        </p>
+
+        <!-- Scroll Trigger -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex flex-col items-center cursor-pointer" onclick="document.getElementById('core-tech').scrollIntoView({ behavior: 'smooth' });">
+          <span class="text-xs font-mono tracking-wider text-gray-500 mb-2">SCROLL TO UNVEIL</span>
+          <div class="w-6 h-10 border border-gray-600 rounded-full flex justify-center p-1">
+            <div class="w-1.5 h-1.5 bg-cyan-glow rounded-full animate-bounce"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CORE TECHNOLOGY (ANATOMY) SECTION -->
+    <section id="core-tech" class="relative w-full min-h-screen bg-dark-bg flex flex-col lg:flex-row items-center border-t border-gray-900">
+      <div class="absolute inset-0 cyber-grid opacity-10 pointer-events-none"></div>
+
+      <!-- Left Side: Interactive 3D Model Canvas (Sticky) -->
+      <div class="w-full lg:w-1/2 h-[400px] lg:h-screen lg:sticky lg:top-0 flex items-center justify-center relative overflow-hidden bg-black/30">
+        <canvas id="robot-canvas" class="w-full h-full pointer-events-auto"></canvas>
+        
+        <div class="absolute bottom-6 left-6 font-mono text-[10px] text-cyan-glow/60 z-20">
+          [CAMERA_ORIENT: X_AUTO // RAD_CONTROL]
+        </div>
+      </div>
+
+      <!-- Right Side: Scroll Content checkpoints -->
+      <div class="w-full lg:w-1/2 px-6 md:px-16 lg:pr-24 py-16 lg:py-32 flex flex-col gap-24 relative z-10">
+        
+        <!-- Step 1 -->
+        <div id="check-brain" class="checkpoint-card group">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-cyan-glow/10 border border-cyan-glow/20 flex items-center justify-center text-cyan-glow transition-all duration-300 group-hover:scale-105">
+              <i data-lucide="brain" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-xl md:text-2xl font-bold text-white tracking-wide group-hover:text-cyan-glow transition-colors duration-300">
+              1. 두뇌 (Brain) : 물리 AI 모델
+            </h3>
+          </div>
+          <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-cyan-glow">
+            <p class="text-gray-300 text-sm md:text-base leading-relaxed font-light">
+              거대모델(LLM/VLA) 및 행동 복제(Behavior Cloning) 모델. 로봇의 시각적 판단과 동작 명령을 연동하여, 인간의 말을 이해하고 즉각적인 가이드 신호로 번역하는 지능적인 중추 신경입니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="check-nerve" class="checkpoint-card group">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-cyan-glow/10 border border-cyan-glow/20 flex items-center justify-center text-cyan-glow transition-all duration-300 group-hover:scale-105">
+              <i data-lucide="activity" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-xl md:text-2xl font-bold text-white tracking-wide group-hover:text-cyan-glow transition-colors duration-300">
+              2. 신경과 근육 (Nerves & Actuators) : 제어 모듈
+            </h3>
+          </div>
+          <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-cyan-glow">
+            <p class="text-gray-300 text-sm md:text-base leading-relaxed font-light">
+              실시간 반사 신경과 정밀 모터 제어 신호 변환기. 가상으로 전달받은 인공지능 동작 코드를 1초에 수백 번 단위의 모터 각도와 물리적 토크 힘으로 정밀 변환하여 관절을 작동시킵니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div id="check-matrix" class="checkpoint-card group">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-cyan-glow/10 border border-cyan-glow/20 flex items-center justify-center text-cyan-glow transition-all duration-300 group-hover:scale-105">
+              <i data-lucide="layout-grid" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-xl md:text-2xl font-bold text-white tracking-wide group-hover:text-cyan-glow transition-colors duration-300">
+              3. 매트릭스 (Simulation Matrix) : 가상 훈련장
+            </h3>
+          </div>
+          <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-cyan-glow">
+            <p class="text-gray-300 text-sm md:text-base leading-relaxed font-light">
+              현실을 모사한 초고속 시뮬레이터. 로봇이 현실에서 시행착오를 겪으며 수명이 닳는 것을 방지하기 위해 가상 세계에서 10,000배 빠른 병렬 연산으로 수억 번 미리 넘어지고 학습하는 훈련장입니다.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. APPLICATIONS BENTO GRID SECTION -->
+    <section id="applications" class="relative w-full py-24 bg-dark-bg text-white px-6 md:px-12 lg:px-24 border-t border-gray-900">
+      <div class="max-w-6xl mx-auto">
+        
+        <div class="mb-16 text-center">
+          <span class="text-xs font-mono tracking-widest text-cyan-glow uppercase border border-cyan-glow/20 px-3 py-1 rounded-full bg-cyan-glow/5">
+            REAL-WORLD APPLICATIONS
+          </span>
+          <h2 class="text-3xl md:text-5xl font-bold mt-4 tracking-tight glow-text-cyan">
+            현실 세계를 움직이는 피지컬 AI 적용 분야
+          </h2>
+          <p class="text-gray-400 font-light mt-4 max-w-2xl mx-auto text-sm md:text-base">
+            텍스트에 머물던 지능이 대한민국 뼈대 산업의 복잡한 물리 공간(공장, 도로, 바다, 가정)에 이식된 혁신적 적용사례입니다.
+          </p>
+        </div>
+
+        <!-- Bento Grid Layout -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- Card 1: 조선업 (Col-span 2) -->
+          <div class="glass-panel p-8 rounded-2xl md:col-span-2 relative overflow-hidden group min-h-[300px] flex flex-col justify-between cursor-pointer">
+            <canvas id="canvas-welding" class="absolute inset-0 w-full h-full pointer-events-none opacity-20 transition-opacity duration-300 group-hover:opacity-40"></canvas>
+            
+            <div class="flex justify-between items-start z-10">
+              <span class="text-[10px] font-mono tracking-widest text-cyan-glow border border-cyan-glow/20 px-2 py-0.5 rounded bg-cyan-glow/5 uppercase">
+                Heavy Industry
+              </span>
+              <i data-lucide="anchor" class="text-cyan-glow w-5 h-5"></i>
+            </div>
+            
+            <div class="mt-12 z-10">
+              <h3 class="text-2xl font-bold text-white mb-4">조선업 (배 만들기) : AI 자율 용접 로봇</h3>
+              <p class="text-gray-300 text-sm font-light leading-relaxed max-w-xl">
+                도면과 센서 데이터만으로 선박 블록 내부의 비좁고 구불구불한 틈새를 찾아 들어가, 사람을 대신해 극한의 화염 속에서 안전하게 초정밀 자율 용접 작업을 수행합니다.
+              </p>
+            </div>
+          </div>
+
+          <!-- Card 2: 자율주행 -->
+          <div class="glass-panel p-8 rounded-2xl relative overflow-hidden group min-h-[300px] flex flex-col justify-between cursor-pointer">
+            <canvas id="canvas-radar" class="absolute inset-0 w-full h-full pointer-events-none opacity-20 transition-opacity duration-300 group-hover:opacity-40"></canvas>
+            
+            <div class="flex justify-between items-start z-10">
+              <span class="text-[10px] font-mono tracking-widest text-cyan-glow border border-cyan-glow/20 px-2 py-0.5 rounded bg-cyan-glow/5 uppercase">
+                Mobility
+              </span>
+              <i data-lucide="navigation" class="text-cyan-glow w-5 h-5"></i>
+            </div>
+            
+            <div class="mt-12 z-10">
+              <h3 class="text-xl font-bold text-white mb-4">자율주행 : 악천후(비, 눈) 속 제어</h3>
+              <p class="text-gray-300 text-sm font-light leading-relaxed">
+                노면 마찰력이 극도로 떨어지는 폭우나 폭설 상황에서 바퀴 슬립을 실시간 연산하여, 미끄러짐을 스스로 방지하고 멈출 수 있는 물리적 자율 차량 제어를 제공합니다.
+              </p>
+            </div>
+          </div>
+
+          <!-- Card 3: 물류 로봇 -->
+          <div class="glass-panel p-8 rounded-2xl relative overflow-hidden group min-h-[300px] flex flex-col justify-between cursor-pointer">
+            <canvas id="canvas-path" class="absolute inset-0 w-full h-full pointer-events-none opacity-20 transition-opacity duration-300 group-hover:opacity-40"></canvas>
+            
+            <div class="flex justify-between items-start z-10">
+              <span class="text-[10px] font-mono tracking-widest text-cyan-glow border border-cyan-glow/20 px-2 py-0.5 rounded bg-cyan-glow/5 uppercase">
+                Logistics
+              </span>
+              <i data-lucide="package" class="text-cyan-glow w-5 h-5"></i>
+            </div>
+            
+            <div class="mt-12 z-10">
+              <h3 class="text-xl font-bold text-white mb-4">물류 로봇 : 비정형 물체 집기</h3>
+              <p class="text-gray-300 text-sm font-light leading-relaxed">
+                모양과 경도가 제각각인 유기물(바나나, 딸기, 택배백 등)을 터치 센서 피드백을 통해 찌그러뜨리지 않고 정확하게 집어 올리는 자율 분류 피지컬 액추에이션을 완수합니다.
+              </p>
+            </div>
+          </div>
+
+          <!-- Card 4: 디지털 트윈 (Col-span 2) -->
+          <div class="glass-panel p-8 rounded-2xl md:col-span-2 relative overflow-hidden group min-h-[300px] flex flex-col justify-between cursor-pointer">
+            <canvas id="canvas-digital" class="absolute inset-0 w-full h-full pointer-events-none opacity-20 transition-opacity duration-300 group-hover:opacity-40"></canvas>
+            
+            <div class="flex justify-between items-start z-10">
+              <span class="text-[10px] font-mono tracking-widest text-cyan-glow border border-cyan-glow/20 px-2 py-0.5 rounded bg-cyan-glow/5 uppercase">
+                Smart Infrastructure
+              </span>
+              <i data-lucide="building" class="text-cyan-glow w-5 h-5"></i>
+            </div>
+            
+            <div class="mt-12 z-10">
+              <h3 class="text-2xl font-bold text-white mb-4">가상 공장 시뮬레이션 : 디지털 트윈 연동</h3>
+              <p class="text-gray-300 text-sm font-light leading-relaxed max-w-xl">
+                현실의 공장 조립 라인을 100% 동일한 고정밀 가상 시뮬레이터 공간에 구현하여, 새로운 공정 투입 전 오차와 충돌 위험을 0.01mm 오차 한계 내에서 실시간 모의 예측합니다.
+              </p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. BARRIERS AND BREAKTHROUGHS SECTION -->
+    <section id="barriers" class="relative w-full py-24 bg-dark-bg text-white px-6 md:px-12 lg:px-24 border-t border-gray-900">
+      <div class="max-w-6xl mx-auto">
+        
+        <div class="mb-16 text-center">
+          <span class="text-xs font-mono tracking-widest text-barrier-red uppercase border border-barrier-red/20 px-3 py-1 rounded-full bg-barrier-red/5">
+            CONFRONTING CHALLENGES
+          </span>
+          <h2 class="text-3xl md:text-5xl font-bold mt-4 tracking-tight glow-text-red">
+            3대 장벽과 돌파구 (Before & After)
+          </h2>
+          <p class="text-gray-400 font-light mt-4 max-w-2xl mx-auto text-sm md:text-base">
+            물리 세계와 로봇 인공지능이 만났을 때 마주하는 3가지 거대한 기술적 한계와, 이를 혁신적으로 우회하는 최첨단 돌파구를 직접 드래그해서 확인해 보세요.
+          </p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex justify-center gap-2 md:gap-4 mb-10 overflow-x-auto pb-2">
+          <button onclick="changeBarrierTab(0)" id="btn-barrier-0" class="px-5 py-3 rounded-xl font-medium text-xs md:text-sm transition-all duration-300 whitespace-nowrap bg-gray-800 text-white border border-gray-700 shadow-md glow-text-cyan">
+            장벽 1: 데이터 절대 부족
+          </button>
+          <button onclick="changeBarrierTab(1)" id="btn-barrier-1" class="px-5 py-3 rounded-xl font-medium text-xs md:text-sm transition-all duration-300 whitespace-nowrap bg-gray-950/40 text-gray-500 border border-transparent hover:text-gray-300">
+            장벽 2: Sim2Real 격차
+          </button>
+          <button onclick="changeBarrierTab(2)" id="btn-barrier-2" class="px-5 py-3 rounded-xl font-medium text-xs md:text-sm transition-all duration-300 whitespace-nowrap bg-gray-950/40 text-gray-500 border border-transparent hover:text-gray-300">
+            장벽 3: 연산 지연
+          </button>
+        </div>
+
+        <!-- Before & After Interactive Slider -->
+        <div id="slider-container" class="relative w-full h-[450px] md:h-[380px] rounded-2xl overflow-hidden select-none border border-gray-800 bg-gray-950">
+          
+          <!-- BACKGROUND LAYER: BEFORE (BARRIER) -->
+          <div id="panel-before" class="absolute inset-0 w-full h-full bg-gradient-to-br from-red-950 via-black to-black p-8 flex flex-col justify-between">
+            <div class="absolute inset-0 cyber-grid opacity-10 pointer-events-none"></div>
+            
+            <div class="flex items-center gap-2 text-barrier-red self-end">
+              <i data-lucide="shield-alert" class="w-[18px] h-[18px]"></i>
+              <span class="text-xs font-mono tracking-widest uppercase">LIMITATION</span>
+            </div>
+
+            <div class="max-w-[45%] text-left mt-6 self-end pl-4">
+              <h3 id="txt-before-title" class="text-lg md:text-2xl font-bold text-barrier-red mb-4">
+                [Barrier 1: 텅 빈 양동이] 데이터 절대 부족 (Data Scarcity).
+              </h3>
+              <p id="txt-before-desc" class="text-gray-300 text-sm md:text-base leading-relaxed font-light">
+                텍스트와 달리 로봇의 물리 데이터는 비싸고 양이 적음.
+              </p>
+            </div>
+
+            <div class="font-mono text-[10px] text-red-700/60 uppercase self-end">
+              STATUS: CRITICAL // DATA_GAP_FOUND
+            </div>
+          </div>
+
+          <!-- FOREGROUND LAYER: AFTER (BREAKTHROUGH) -->
+          <div id="slider-overlay" class="absolute inset-0 h-full overflow-hidden bg-gradient-to-br from-emerald-950 via-black to-black transition-none z-10 border-r border-cyan-glow/40" style="width: 50%;">
+            <!-- Inner child maintaining fixed width -->
+            <div id="panel-after" class="absolute inset-0 h-full p-8 flex flex-col justify-between" style="width: 1000px;">
+              <div class="absolute inset-0 cyber-grid opacity-10 pointer-events-none"></div>
+              
+              <div class="flex items-center gap-2 text-cyan-glow self-start">
+                <i data-lucide="sparkles" class="w-[18px] h-[18px]"></i>
+                <span class="text-xs font-mono tracking-widest uppercase">BREAKTHROUGH</span>
+              </div>
+
+              <div class="max-w-[45%] text-left mt-6 self-start pr-4">
+                <h3 id="txt-after-title" class="text-lg md:text-2xl font-bold text-cyan-glow mb-4">
+                  돌파구 1: 데이터 절대 부족
+                </h3>
+                <div id="txt-after-bullets" class="space-y-3">
+                  <p class="text-gray-200 text-xs md:text-sm leading-relaxed font-light">
+                    열쇠 1. 합성 데이터(SDG) 무한 생성. 현실에서 직접 겪기 힘든 위험한 사고나 희귀한 상황을 '고정밀 가상 시뮬레이터' 안에서 수백만 번 반복시켜 가짜 경험을 무한으로 만들어냅니다.
+                  </p>
+                  <p class="text-gray-200 text-xs md:text-sm leading-relaxed font-light">
+                    열쇠 2. AI에게 물리법칙 과외하기 (PINN). AI가 벽을 통과하는 바보 같은 짓을 하지 않도록, 뉴턴의 물리 방정식(F=ma)을 AI 뇌 구조에 직접 삽입해 강제로 물리 법칙을 지키게 만듭니다.
+                  </p>
+                </div>
+              </div>
+
+              <div class="font-mono text-[10px] text-cyan-500/60 uppercase self-start">
+                STATUS: SOLVED // PHYSICS_CONSTRAINT_ENFORCED
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDER LINE -->
+          <div id="slider-line" class="absolute top-0 bottom-0 w-0.5 bg-cyan-glow/60 z-20 pointer-events-none" style="left: 50%;"></div>
+
+          <!-- SLIDER DRAGGABLE BUTTON -->
+          <div id="slider-handle" class="absolute top-1/2 w-10 h-10 -ml-5 -mt-5 rounded-full bg-cyan-glow border border-white flex items-center justify-center shadow-lg cursor-col-resize z-30 active:scale-95 transition-transform duration-150" style="left: 50%;">
+            <i data-lucide="arrow-left-right" class="w-4 h-4 text-black"></i>
+          </div>
+
+          <div class="absolute bottom-4 right-4 pointer-events-none text-[10px] font-mono text-gray-500 flex items-center gap-1.5 z-20 bg-black/60 px-2.5 py-1.5 rounded border border-gray-800">
+            <span>DRAG SLIDER LEFT/RIGHT TO COMPARE</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. TIMELINE & K-ROADMAP SECTION -->
+    <section id="roadmap" class="relative w-full py-24 bg-dark-bg text-white px-6 md:px-12 lg:px-24 border-t border-gray-900">
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-cyan-glow/5 rounded-full filter blur-[120px] pointer-events-none"></div>
+
+      <div class="max-w-6xl mx-auto">
+        
+        <div class="mb-16 text-center">
+          <span class="text-xs font-mono tracking-widest text-cyan-glow uppercase border border-cyan-glow/20 px-3 py-1 rounded-full bg-cyan-glow/5">
+            Global Competition & Roadmap
+          </span>
+          <h2 class="text-3xl md:text-5xl font-bold mt-4 tracking-tight glow-text-cyan">
+            글로벌 삼국지 및 K-피지컬 AI 반격 로드맵
+          </h2>
+          <p class="text-gray-400 font-light mt-4 max-w-2xl mx-auto text-sm md:text-base">
+            미국과 중국의 압도적인 패권 경쟁 속에서, 대한민국이 보유한 강력한 강점과 이를 극대화할 국가적 피지컬 AI 발전 단계입니다.
+          </p>
+        </div>
+
+        <!-- Global Standings Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-24">
+          
+          <!-- US Card -->
+          <div class="glass-panel p-8 rounded-2xl border-t-2 border-t-purple-500 flex flex-col justify-between min-h-[280px]">
+            <div>
+              <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-xl bg-purple-950/50 border border-purple-500/30 flex items-center justify-center text-purple-400">
+                  <i data-lucide="globe" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white tracking-wide">미국 (빅테크 연합)</h3>
+              </div>
+              <div class="space-y-4 font-light text-sm text-gray-300 leading-relaxed">
+                <p>"엔비디아(NVIDIA), 구글, 아마존 등 빅테크 중심."</p>
+                <p>"압도적인 AI 두뇌(Cosmos 등)와 가상 훈련장(Omniverse) 플랫폼 생태계를 싹쓸이하며 글로벌 표준 장악 중."</p>
+                <p class="pl-3 border-l border-purple-500/30 text-xs text-gray-400">"NVIDIA : 막강한 칩을 무기로 물리 시뮬레이터와 휴머노이드 두뇌 '그록(GROOT)' 장악"</p>
+              </div>
+            </div>
+            <div class="mt-8 pt-4 border-t border-gray-800/60 font-mono text-[10px] text-purple-400 uppercase tracking-widest">
+              LEADER // PLATFORM HEGEMONY
+            </div>
+          </div>
+
+          <!-- China Card -->
+          <div class="glass-panel p-8 rounded-2xl border-t-2 border-t-red-500 flex flex-col justify-between min-h-[280px]">
+            <div>
+              <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-xl bg-red-950/50 border border-red-500/30 flex items-center justify-center text-red-400">
+                  <i data-lucide="flag" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white tracking-wide">중국 (자급자족 생태계)</h3>
+              </div>
+              <div class="space-y-4 font-light text-sm text-gray-300 leading-relaxed">
+                <p>"국가 주도의 거대한 '자급자족' 생태계. 2030년까지 휴머노이드 로봇 25만 대 양산 목표. 막강한 하드웨어 생산력으로 시장 장악 시도."</p>
+              </div>
+            </div>
+            <div class="mt-8 pt-4 border-t border-gray-800/60 font-mono text-[10px] text-red-400 uppercase tracking-widest">
+              SCALE // MASS ACTUATOR PRODUCTION
+            </div>
+          </div>
+
+          <!-- Korea Env Card -->
+          <div class="glass-panel p-8 rounded-2xl border-t-2 border-t-cyan-glow flex flex-col justify-between min-h-[280px]">
+            <div>
+              <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-xl bg-cyan-950/50 border border-cyan-glow/30 flex items-center justify-center text-cyan-glow">
+                  <i data-lucide="target" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white tracking-wide">한국 환경 (최적의 실증지)</h3>
+              </div>
+              <div class="space-y-4 font-light text-sm text-gray-300 leading-relaxed">
+                <p>"제조업 종사자당 협동로봇 대수 세계 최상위권. 자동차, 조선, 가전 등 피지컬 AI를 당장 적용하고 실증할 수 있는 세계 최고의 '테스트베드' 환경 보유."</p>
+              </div>
+            </div>
+            <div class="mt-8 pt-4 border-t border-gray-800/60 font-mono text-[10px] text-cyan-glow uppercase tracking-widest">
+              TESTBED // HIGH ROBOT DENSITY
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Dynamic Company Showcase -->
+        <div class="mb-24">
+          <div class="text-center mb-10">
+            <span class="text-xs font-mono tracking-widest text-cyan-glow uppercase border border-cyan-glow/20 px-3 py-1 rounded-full bg-cyan-glow/5">
+              LEADERS OF HEGEMONY
+            </span>
+            <h3 class="text-2xl md:text-3xl font-bold mt-4 tracking-tight text-white">
+              피지컬 AI 패권을 리드하는 국내외 대표 기업
+            </h3>
+          </div>
+
+          <!-- Tabs header -->
+          <div class="flex flex-wrap justify-center gap-2 md:gap-4 mb-10">
+            <button
+              onclick="changeCompanyTab(0)"
+              id="btn-company-0"
+              class="px-5 py-3 rounded-xl text-xs md:text-sm font-medium transition-all duration-300 flex items-center gap-2 cursor-pointer bg-slate-800 text-cyan-glow border border-cyan-glow/30 shadow-lg"
+            >
+              <i data-lucide="globe" class="w-4 h-4"></i>
+              <span>글로벌 플랫폼 & AI 두뇌</span>
+            </button>
+            <button
+              onclick="changeCompanyTab(1)"
+              id="btn-company-1"
+              class="px-5 py-3 rounded-xl text-xs md:text-sm font-medium transition-all duration-300 flex items-center gap-2 cursor-pointer bg-slate-950/40 text-gray-500 border border-transparent hover:text-gray-300"
+            >
+              <i data-lucide="cpu" class="w-4 h-4"></i>
+              <span>혁신적인 휴머노이드 제조사</span>
+            </button>
+            <button
+              onclick="changeCompanyTab(2)"
+              id="btn-company-2"
+              class="px-5 py-3 rounded-xl text-xs md:text-sm font-medium transition-all duration-300 flex items-center gap-2 cursor-pointer bg-slate-950/40 text-gray-500 border border-transparent hover:text-gray-300"
+            >
+              <i data-lucide="building" class="w-4 h-4"></i>
+              <span>K-피지컬 AI 리더</span>
+            </button>
+          </div>
+
+          <!-- Cards Grid -->
+          <div id="company-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Dynamic Cards Injected via JS -->
+          </div>
+        </div>
+
+        <!-- Vertical Stepper Roadmap -->
+        <div id="roadmap-stepper" class="relative max-w-4xl mx-auto pt-10">
+          
+          <!-- Stepper Line -->
+          <div class="absolute left-4 md:left-1/2 top-0 bottom-0 w-[2px] bg-gray-800 md:-translate-x-1/2 z-0">
+            <div id="timeline-indicator" class="absolute top-0 left-0 w-full bg-gradient-to-b from-cyan-glow via-success-green to-blue-glow origin-top rounded" style="height: 0%;"></div>
+          </div>
+
+          <!-- Roadmap Header Trigger -->
+          <div class="relative flex justify-start md:justify-center items-center mb-16 pl-12 md:pl-0 z-10">
+            <div class="absolute left-2 md:left-1/2 w-5 h-5 rounded-full bg-cyan-glow/30 border border-cyan-glow md:-translate-x-1/2 flex items-center justify-center">
+              <div class="w-2.5 h-2.5 rounded-full bg-cyan-glow"></div>
+            </div>
+            <div class="glass-panel px-6 py-4 rounded-xl border border-cyan-glow/30 bg-cyan-glow/5 max-w-md text-left md:text-center shadow-lg">
+              <span class="text-[10px] font-mono text-cyan-glow tracking-widest uppercase block mb-1">NATIONAL DECISION</span>
+              <p class="text-white font-bold text-sm md:text-base leading-relaxed">
+                "국가적 결단 : 과기정통부 주도 하에 핵심 예산 340억 규모 집중 투입"
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 1: Phase 1 -->
+          <div class="relative grid grid-cols-1 md:grid-cols-2 mb-20 pl-12 md:pl-0 z-10">
+            <div class="absolute left-2 md:left-1/2 w-5 h-5 rounded-full bg-success-green/30 border border-success-green md:-translate-x-1/2 top-4 flex items-center justify-center">
+              <div class="w-2.5 h-2.5 rounded-full bg-success-green animate-pulse"></div>
+            </div>
+
+            <div class="md:pr-12 md:text-right flex flex-col md:items-end justify-center">
+              <span class="px-2.5 py-1 text-[10px] font-mono rounded bg-success-green/10 text-success-green border border-success-green/20 w-fit mb-2">PHASE 1</span>
+              <h4 class="text-lg md:text-xl font-bold text-white mb-2">기반 구축 (Foundation)</h4>
+            </div>
+
+            <div class="md:pl-12 mt-4 md:mt-0 flex items-center">
+              <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-success-green bg-gray-950/20 max-w-md">
+                <p class="text-gray-300 font-light text-sm md:text-base leading-relaxed">
+                  똑똑한 로봇을 만들기 위한 '독자적 고속 물리 시뮬레이터'와 AI 뇌(핵심 모듈)를 실험실에서 개발합니다.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Phase 2 -->
+          <div class="relative grid grid-cols-1 md:grid-cols-2 mb-20 pl-12 md:pl-0 z-10">
+            <div class="absolute left-2 md:left-1/2 w-5 h-5 rounded-full bg-yellow-500/30 border border-yellow-500 md:-translate-x-1/2 top-4 flex items-center justify-center">
+              <div class="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
+            </div>
+
+            <div class="md:pr-12 mt-4 md:mt-0 order-2 md:order-1 flex md:justify-end items-center">
+              <div class="glass-panel p-6 rounded-2xl border-r-0 border-l-4 border-l-yellow-500 md:border-l-0 md:border-r-4 md:border-r-yellow-500 bg-gray-950/20 max-w-md text-left md:text-right">
+                <p class="text-gray-300 font-light text-sm md:text-base leading-relaxed">
+                  개발된 AI 뇌를 실제 스마트팩토리에 던져 넣습니다.<br/>
+                  스스로 오차를 수정하는 가혹한 현장 훈련을 거칩니다.
+                </p>
+              </div>
+            </div>
+
+            <div class="md:pl-12 order-1 md:order-2 flex flex-col justify-center">
+              <span class="px-2.5 py-1 text-[10px] font-mono rounded bg-yellow-500/10 text-yellow-500 border border-yellow-500/20 w-fit mb-2">PHASE 2</span>
+              <h4 class="text-lg md:text-xl font-bold text-white mb-2">폐루프 실증 (Validation)</h4>
+            </div>
+          </div>
+
+          <!-- Step 3: Phase 3 -->
+          <div class="relative grid grid-cols-1 md:grid-cols-2 mb-10 pl-12 md:pl-0 z-10">
+            <div class="absolute left-2 md:left-1/2 w-5 h-5 rounded-full bg-cyan-glow/30 border border-cyan-glow md:-translate-x-1/2 top-4 flex items-center justify-center">
+              <div class="w-2.5 h-2.5 rounded-full bg-cyan-glow"></div>
+            </div>
+
+            <div class="md:pr-12 md:text-right flex flex-col md:items-end justify-center">
+              <span class="px-2.5 py-1 text-[10px] font-mono rounded bg-cyan-glow/10 text-cyan-glow border border-cyan-glow/20 w-fit mb-2">PHASE 3</span>
+              <h4 class="text-lg md:text-xl font-bold text-white mb-2">생태계 확장 (Commercialization - 2030)</h4>
+            </div>
+
+            <div class="md:pl-12 mt-4 md:mt-0 flex items-center">
+              <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-cyan-glow bg-gray-950/20 max-w-md">
+                <p class="text-gray-300 font-light text-sm md:text-base leading-relaxed">
+                  완성된 피지컬 AI가 우리 삶으로 들어옵니다.<br/>
+                  가사 노동이 사라진 집부터 사람을 대신하는 거대한 산업 생태계가 열립니다.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 6. REALTIME Q&A DISCUSSION BOARD SECTION -->
+    <section id="qna" class="relative w-full py-24 bg-dark-bg text-white px-6 md:px-12 lg:px-24 border-t border-gray-900">
+      <div class="max-w-5xl mx-auto">
+        
+        <div class="mb-16 text-center">
+          <span class="text-xs font-mono tracking-widest text-cyan-glow uppercase border border-cyan-glow/20 px-3 py-1 rounded-full bg-cyan-glow/5">
+            COMMUNITY INTERACTIVE BOARD
+          </span>
+          <h2 class="text-3xl md:text-5xl font-bold mt-4 tracking-tight glow-text-cyan">
+            피지컬 AI Q&A 토론 게시판
+          </h2>
+          <p class="text-gray-400 font-light mt-4 max-w-2xl mx-auto text-sm md:text-base">
+            로봇소프트웨어과 학생들과 교수진, 그리고 예비 물리 공학자들이 함께 피지컬 AI의 하드웨어/소프트웨어적 난제에 관해 토론하고 질문을 주고받는 실시간 공간입니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          <!-- Submit Form -->
+          <div class="lg:col-span-5 glass-panel p-6 md:p-8 rounded-2xl bg-gray-950/40 relative">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-cyan-glow/5 rounded-full filter blur-3xl pointer-events-none"></div>
+            
+            <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
+              <i data-lucide="message-square" class="w-[18px] h-[18px] text-cyan-glow"></i>
+              <span>새로운 토론 질문 등록</span>
+            </h3>
+
+            <form id="qna-form" onsubmit="handleQnaSubmit(event)" class="space-y-5">
+              
+              <div class="flex flex-col gap-2">
+                <label for="author-input" class="text-xs font-mono text-gray-400 tracking-wider">작성자 (이름 / 학과 / 소속)</label>
+                <div class="relative">
+                  <i data-lucide="user" class="absolute left-3.5 top-3.5 text-gray-500 w-4 h-4"></i>
+                  <input
+                    id="author-input"
+                    type="text"
+                    placeholder="예: 로봇SW과 3학년 홍길동"
+                    maxlength="30"
+                    class="w-full pl-10 pr-4 py-3 bg-slate-950/70 border border-gray-800 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-glow focus:ring-1 focus:ring-cyan-glow/20 transition-all placeholder:text-gray-600"
+                  />
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <label for="content-input" class="text-xs font-mono text-gray-400 tracking-wider">토론 질문 및 제안 내용 *</label>
+                <textarea
+                  id="content-input"
+                  required
+                  placeholder="피지컬 AI 구현 및 실증 과정에서의 기술적 질문이나 의견을 입력해 주세요."
+                  maxlength="500"
+                  rows="5"
+                  class="w-full px-4 py-3 bg-slate-950/70 border border-gray-800 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-glow focus:ring-1 focus:ring-cyan-glow/20 transition-all placeholder:text-gray-600 resize-none leading-relaxed"
+                ></textarea>
+              </div>
+
+              <div id="qna-alert" class="p-3 rounded-lg flex items-center gap-2 text-xs font-light hidden"></div>
+
+              <button
+                type="submit"
+                class="w-full py-3.5 rounded-xl font-mono text-xs tracking-wider text-black bg-cyan-glow hover:bg-cyan-400 font-bold transition-all duration-300 flex items-center justify-center gap-2 shadow-lg cursor-pointer active:scale-[0.98]"
+              >
+                <span>SUBMIT_POST</span>
+                <i data-lucide="send" class="w-3 h-3"></i>
+              </button>
+
+            </form>
+          </div>
+
+          <!-- Q&A Feed -->
+          <div class="lg:col-span-7 flex flex-col gap-4 max-h-[520px] overflow-y-auto pr-2">
+            <div class="text-xs font-mono text-gray-500 flex items-center justify-between border-b border-gray-900 pb-2">
+              <span>LIVE SYSTEM FEED (<span id="qna-count">3</span> ACTIVE THREADS)</span>
+              <span class="flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-glow animate-ping"></span>
+                <span class="text-cyan-glow font-bold text-[10px]">CONNECTED</span>
+              </span>
+            </div>
+
+            <div id="qna-list" class="space-y-4">
+              <!-- Rendered Questions will go here -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Premium Footer -->
+  <footer class="w-full bg-black/95 py-12 px-6 border-t border-gray-900 text-center relative z-20">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-2.5">
+        <div class="p-1 rounded bg-gray-800 text-cyan-glow">
+          <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+        </div>
+        <span class="font-mono text-xs font-bold tracking-widest text-gray-400 uppercase">
+          PHYSICAL_AI_INTRODUCE
+        </span>
+      </div>
+      <div class="text-xs text-gray-500 font-light font-mono">
+        &copy; 2026 PHYSICAL_AI // ALL SYSTEM PROTOCOLS INITIATED.
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT LOGIC -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // -------------------------------------------------------------------------
+    // HERO PARTICLES (Three.js)
+    // -------------------------------------------------------------------------
+    (function initHeroParticles() {
+      const canvas = document.getElementById('hero-canvas');
+      if (!canvas) return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.z = 30;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      // Create a glowing circular texture
+      const textCanvas = document.createElement('canvas');
+      textCanvas.width = 16;
+      textCanvas.height = 16;
+      const ctx = textCanvas.getContext('2d');
+      if (ctx) {
+        const grad = ctx.createRadialGradient(8, 8, 0, 8, 8, 8);
+        grad.addColorStop(0, "rgba(0, 255, 135, 1)");
+        grad.addColorStop(0.3, "rgba(0, 255, 135, 0.8)");
+        grad.addColorStop(1, "rgba(0, 255, 135, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 16, 16);
+      }
+      const texture = new THREE.CanvasTexture(textCanvas);
+
+      const particleCount = 1800;
+      const geometry = new THREE.BufferGeometry();
+      const positions = new Float32Array(particleCount * 3);
+      const originalPositions = new Float32Array(particleCount * 3);
+
+      for (let i = 0; i < particleCount * 3; i += 3) {
+        const x = (Math.random() - 0.5) * 60;
+        const y = (Math.random() - 0.5) * 60;
+        const z = (Math.random() - 0.5) * 60;
+        positions[i] = x;
+        positions[i + 1] = y;
+        positions[i + 2] = z;
+
+        originalPositions[i] = x;
+        originalPositions[i + 1] = y;
+        originalPositions[i + 2] = z;
+      }
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+      const material = new THREE.PointsMaterial({
+        size: 0.35,
+        map: texture,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+
+      const particles = new THREE.Points(geometry, material);
+      scene.add(particles);
+
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth) - 0.5;
+        mouseY = (e.clientY / window.innerHeight) - 0.5;
+      });
+
+      let time = 0;
+      function animate() {
+        requestAnimationFrame(animate);
+        time += 0.003;
+
+        const positionsAttr = geometry.attributes.position;
+        const array = positionsAttr.array;
+
+        for (let i = 0; i < particleCount * 3; i += 3) {
+          const px = originalPositions[i];
+          const py = originalPositions[i + 1];
+          const pz = originalPositions[i + 2];
+
+          const dist = Math.sqrt(px * px + py * py + pz * pz);
+          const sphereRadius = 12 + Math.sin(time * 2) * 2;
+          const scale = sphereRadius / (dist || 1);
+          
+          const targetX = px * scale;
+          const targetY = py * scale;
+          const targetZ = pz * scale;
+
+          const factor = (Math.sin(time) + 1) / 2;
+
+          const currentTargetX = px * (1 - factor) + targetX * factor;
+          const currentTargetY = py * (1 - factor) + targetY * factor;
+          const currentTargetZ = pz * (1 - factor) + targetZ * factor;
+
+          array[i] += (currentTargetX - array[i]) * 0.02 + Math.sin(time + px) * 0.005;
+          array[i + 1] += (currentTargetY - array[i + 1]) * 0.02 + Math.cos(time + py) * 0.005;
+          array[i + 2] += (currentTargetZ - array[i + 2]) * 0.02 + Math.sin(time + pz) * 0.005;
+        }
+        positionsAttr.needsUpdate = true;
+
+        particles.rotation.y = time * 0.2 + mouseX * 0.3;
+        particles.rotation.x = time * 0.1 + mouseY * 0.3;
+
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      // Trigger animations for Hero text
+      setTimeout(() => {
+        document.getElementById('hero-badge').style.opacity = '1';
+        document.getElementById('hero-badge').style.transform = 'translateY(0)';
+      }, 200);
+      setTimeout(() => {
+        document.getElementById('hero-title').style.opacity = '1';
+        document.getElementById('hero-title').style.transform = 'translateY(0)';
+      }, 500);
+      setTimeout(() => {
+        document.getElementById('hero-desc').style.opacity = '1';
+        document.getElementById('hero-school').style.opacity = '1';
+      }, 1000);
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    })();
+
+    // -------------------------------------------------------------------------
+    // ROBOT 3D WIREFRAME (Three.js) + SCROLL ROTATION
+    // -------------------------------------------------------------------------
+    (function initRobotWireframe() {
+      const canvas = document.getElementById('robot-canvas');
+      if (!canvas) return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+      camera.position.set(0, 0, 15);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+      // Light
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+      scene.add(ambientLight);
+      const directionalLight = new THREE.DirectionalLight(0x00ff87, 0.8);
+      directionalLight.position.set(5, 5, 5);
+      scene.add(directionalLight);
+
+      // Procedural Robot Mesh group
+      const robotGroup = new THREE.Group();
+      scene.add(robotGroup);
+
+      const wireframeMat = new THREE.MeshBasicMaterial({
+        color: 0x00ff87,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.25
+      });
+      const solidMat = new THREE.MeshPhongMaterial({
+        color: 0x070c1f,
+        transparent: true,
+        opacity: 0.8
+      });
+
+      // Torso
+      const torsoGeo = new THREE.CylinderGeometry(1.5, 1, 3.5, 8);
+      const torsoWire = new THREE.Mesh(torsoGeo, wireframeMat);
+      const torsoSolid = new THREE.Mesh(torsoGeo, solidMat);
+      robotGroup.add(torsoWire);
+      robotGroup.add(torsoSolid);
+
+      // Head
+      const headGeo = new THREE.SphereGeometry(1, 8, 8);
+      const headWire = new THREE.Mesh(headGeo, wireframeMat);
+      const headSolid = new THREE.Mesh(headGeo, solidMat);
+      headWire.position.y = 2.8;
+      headSolid.position.y = 2.8;
+      robotGroup.add(headWire);
+      robotGroup.add(headSolid);
+
+      // Left Shoulder/Joint indicator
+      const brainGlowGeo = new THREE.SphereGeometry(0.3, 8, 8);
+      const brainGlowMat = new THREE.MeshBasicMaterial({ color: 0x00ff87 });
+      const brainGlow = new THREE.Mesh(brainGlowGeo, brainGlowMat);
+      brainGlow.position.set(0, 2.8, 0);
+      robotGroup.add(brainGlow);
+
+      // Right arm
+      const armGeo = new THREE.CylinderGeometry(0.3, 0.3, 2.5, 6);
+      const armWire = new THREE.Mesh(armGeo, wireframeMat);
+      armWire.position.set(2, 0.5, 0);
+      armWire.rotation.z = -0.3;
+      robotGroup.add(armWire);
+
+      // Left arm
+      const armLeftWire = new THREE.Mesh(armGeo, wireframeMat);
+      armLeftWire.position.set(-2, 0.5, 0);
+      armLeftWire.rotation.z = 0.3;
+      robotGroup.add(armLeftWire);
+
+      // Legs
+      const legGeo = new THREE.CylinderGeometry(0.4, 0.3, 3, 6);
+      const legWireR = new THREE.Mesh(legGeo, wireframeMat);
+      legWireR.position.set(0.7, -3.2, 0);
+      robotGroup.add(legWireR);
+
+      const legWireL = new THREE.Mesh(legGeo, wireframeMat);
+      legWireL.position.set(-0.7, -3.2, 0);
+      robotGroup.add(legWireL);
+
+      let targetRotY = 0;
+      let targetRotX = 0;
+      let targetYOffset = 0;
+
+      // Handle Scroll Trigger
+      function handleScrollCheck() {
+        const sect = document.getElementById('core-tech');
+        if (!sect) return;
+        const rect = sect.getBoundingClientRect();
+        
+        const scrollPct = Math.max(0, Math.min(1, -rect.top / (rect.height - window.innerHeight)));
+        
+        // Dynamic camera shifts based on scroll position
+        if (scrollPct < 0.33) {
+          // Brain stage
+          targetRotY = scrollPct * Math.PI * 2;
+          targetRotX = 0.1;
+          targetYOffset = -1.2;
+          highlightStep('check-brain');
+        } else if (scrollPct < 0.66) {
+          // Nerves stage
+          targetRotY = scrollPct * Math.PI * 3;
+          targetRotX = -0.2;
+          targetYOffset = 0.5;
+          highlightStep('check-nerve');
+        } else {
+          // Matrix stage
+          targetRotY = scrollPct * Math.PI * 4;
+          targetRotX = 0.4;
+          targetYOffset = 2.0;
+          highlightStep('check-matrix');
+        }
+      }
+
+      function highlightStep(activeId) {
+        ['check-brain', 'check-nerve', 'check-matrix'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (id === activeId) {
+            el.classList.add('scale-[1.02]');
+            el.querySelector('.glass-panel').style.borderColor = 'rgba(0, 255, 135, 0.4)';
+            el.querySelector('.glass-panel').style.background = 'rgba(0, 255, 135, 0.03)';
+          } else {
+            el.classList.remove('scale-[1.02]');
+            el.querySelector('.glass-panel').style.borderColor = 'rgba(255, 255, 255, 0.06)';
+            el.querySelector('.glass-panel').style.background = 'rgba(7, 12, 31, 0.7)';
+          }
+        });
+      }
+
+      window.addEventListener('scroll', handleScrollCheck);
+
+      function animate() {
+        requestAnimationFrame(animate);
+
+        // Smoothly interpolate rotations
+        robotGroup.rotation.y += (targetRotY - robotGroup.rotation.y) * 0.08;
+        robotGroup.rotation.x += (targetRotX - robotGroup.rotation.x) * 0.08;
+        robotGroup.position.y += (targetYOffset - robotGroup.position.y) * 0.08;
+
+        // Hover floating animation
+        robotGroup.position.y += Math.sin(Date.now() * 0.0015) * 0.005;
+
+        // Pulse the brain light
+        brainGlowMat.color.setHSL(0.4, 1.0, 0.5 + Math.sin(Date.now() * 0.005) * 0.25);
+
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener('resize', () => {
+        camera.aspect = canvas.clientWidth / canvas.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+      });
+    })();
+
+    // -------------------------------------------------------------------------
+    // BENTO BOX CARD DECORATION CANVASES
+    // -------------------------------------------------------------------------
+    (function initBentoCanvases() {
+      // 1. Welding Sparks
+      const canvasW = document.getElementById('canvas-welding');
+      if (canvasW) {
+        const ctx = canvasW.getContext('2d');
+        let particles = [];
+        function loop() {
+          requestAnimationFrame(loop);
+          ctx.clearRect(0, 0, canvasW.width, canvasW.height);
+          if (Math.random() < 0.25) {
+            particles.push({
+              x: canvasW.width / 2 + (Math.random() - 0.5) * 100,
+              y: canvasW.height / 2 + (Math.random() - 0.5) * 50,
+              vx: (Math.random() - 0.5) * 5,
+              vy: -Math.random() * 5 - 1,
+              life: 1
+            });
+          }
+          particles.forEach((p, idx) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.1; // gravity
+            p.life -= 0.02;
+            ctx.fillStyle = `rgba(0, 255, 135, ${p.life})`;
+            ctx.fillRect(p.x, p.y, 3, 3);
+            if (p.life <= 0) particles.splice(idx, 1);
+          });
+        }
+        canvasW.width = 400;
+        canvasW.height = 300;
+        loop();
+      }
+
+      // 2. Radar sweep
+      const canvasR = document.getElementById('canvas-radar');
+      if (canvasR) {
+        const ctx = canvasR.getContext('2d');
+        let angle = 0;
+        function loop() {
+          requestAnimationFrame(loop);
+          ctx.clearRect(0, 0, canvasR.width, canvasR.height);
+          
+          const cx = canvasR.width / 2;
+          const cy = canvasR.height / 2;
+          const r = Math.min(cx, cy) - 20;
+
+          // Circle
+          ctx.strokeStyle = 'rgba(0, 255, 135, 0.15)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Sweep line
+          ctx.strokeStyle = 'rgba(0, 255, 135, 0.4)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r);
+          ctx.stroke();
+          
+          angle += 0.025;
+        }
+        canvasR.width = 400;
+        canvasR.height = 300;
+        loop();
+      }
+
+      // 3. Path Node Tracker
+      const canvasP = document.getElementById('canvas-path');
+      if (canvasP) {
+        const ctx = canvasP.getContext('2d');
+        let dots = Array.from({ length: 6 }, () => ({
+          x: Math.random() * 300 + 50,
+          y: Math.random() * 200 + 50,
+          vx: (Math.random() - 0.5) * 0.8,
+          vy: (Math.random() - 0.5) * 0.8
+        }));
+        function loop() {
+          requestAnimationFrame(loop);
+          ctx.clearRect(0, 0, canvasP.width, canvasP.height);
+          dots.forEach((d, idx) => {
+            d.x += d.vx;
+            d.y += d.vy;
+            if (d.x < 10 || d.x > canvasP.width - 10) d.vx *= -1;
+            if (d.y < 10 || d.y > canvasP.height - 10) d.vy *= -1;
+
+            ctx.fillStyle = '#00ff87';
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw links
+            dots.forEach((od, oidx) => {
+              if (idx === oidx) return;
+              const dist = Math.sqrt((d.x - od.x) ** 2 + (d.y - od.y) ** 2);
+              if (dist < 100) {
+                ctx.strokeStyle = `rgba(0, 255, 135, ${1 - dist / 100})`;
+                ctx.lineWidth = 0.5;
+                ctx.beginPath();
+                ctx.moveTo(d.x, d.y);
+                ctx.lineTo(od.x, od.y);
+                ctx.stroke();
+              }
+            });
+          });
+        }
+        canvasP.width = 400;
+        canvasP.height = 300;
+        loop();
+      }
+
+      // 4. Digital Grid
+      const canvasD = document.getElementById('canvas-digital');
+      if (canvasD) {
+        const ctx = canvasD.getContext('2d');
+        let offset = 0;
+        function loop() {
+          requestAnimationFrame(loop);
+          ctx.clearRect(0, 0, canvasD.width, canvasD.height);
+          ctx.strokeStyle = 'rgba(0, 255, 135, 0.08)';
+          ctx.lineWidth = 1;
+          for (let y = offset; y < canvasD.height; y += 20) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(canvasD.width, y);
+            ctx.stroke();
+          }
+          offset = (offset + 0.5) % 20;
+        }
+        canvasD.width = 600;
+        canvasD.height = 300;
+        loop();
+      }
+    })();
+
+    // -------------------------------------------------------------------------
+    // 3대 장벽과 돌파구 (DRAGGABLE BEFORE & AFTER SLIDER)
+    // -------------------------------------------------------------------------
+    const barriersData = [
+      {
+        title: "장벽 1: 데이터 절대 부족",
+        beforeLimit: "[Barrier 1: 텅 빈 양동이] 데이터 절대 부족 (Data Scarcity).",
+        beforeDesc: "텍스트와 달리 로봇의 물리 데이터는 비싸고 양이 적음.",
+        bullets: [
+          "열쇠 1. 합성 데이터(SDG) 무한 생성. 현실에서 직접 겪기 힘든 위험한 사고나 희귀한 상황을 '고정밀 가상 시뮬레이터' 안에서 수백만 번 반복시켜 가짜 경험을 무한으로 만들어냅니다.",
+          "열쇠 2. AI에게 물리법칙 과외하기 (PINN). AI가 벽을 통과하는 바보 같은 짓을 하지 않도록, 뉴턴의 물리 방정식(F=ma)을 AI 뇌 구조에 직접 삽입해 강제로 물리 법칙을 지키게 만듭니다."
+        ]
+      },
+      {
+        title: "장벽 2: Sim2Real 격차",
+        beforeLimit: "[Barrier 2: 끊어진 다리] Sim2Real 격차.",
+        beforeDesc: "가상세계(Sim)의 학습이 복잡한 현실(Real)에 완벽히 적용되지 않는 환각 현상.",
+        bullets: [
+          "폐루프 실증 (Closed-loop) 현실에서 발생한 실패 데이터를 즉시 시뮬레이터로 피드백하여 오차를 세심하게 보정.",
+          "가상과 현실을 핑퐁처럼 오가며 로봇이 스스로 진화하는 자가 검증 생태계 완성."
+        ]
+      },
+      {
+        title: "장벽 3: 연산 지연",
+        beforeLimit: "[Barrier 3: 과열된 칩] 연산 지연 (Latency).",
+        beforeDesc: "무거운 AI 모델을 작은 로봇에 넣으면 판단이 느려져 사고 발생.",
+        bullets: [
+          "열쇠 3. 엣지 AI (모델 압축). 무거운 AI 모델의 불필요한 부분을 쳐내고 가볍게 압축하여, 인터넷이 끊긴 로봇 안에서도 즉각적이고 지연 없는 반사 신경을 만들어냅니다.",
+          "열쇠 4. 로보가드 (실시간 안전망). 로봇이 예상치 못한 돌발 행동을 하려고 할 때, 위험을 즉각 차단하고 멈추게 하는 모듈형 안전 가드레일을 장착해 인간을 보호합니다."
+        ]
+      }
+    ];
+
+    let currentBarrierTab = 0;
+    
+    function changeBarrierTab(idx) {
+      currentBarrierTab = idx;
+      
+      // Update buttons
+      [0, 1, 2].forEach(i => {
+        const btn = document.getElementById(`btn-barrier-${i}`);
+        if (i === idx) {
+          btn.className = "px-5 py-3 rounded-xl font-medium text-xs md:text-sm transition-all duration-300 whitespace-nowrap bg-gray-800 text-white border border-gray-700 shadow-md glow-text-cyan";
+        } else {
+          btn.className = "px-5 py-3 rounded-xl font-medium text-xs md:text-sm transition-all duration-300 whitespace-nowrap bg-gray-950/40 text-gray-500 border border-transparent hover:text-gray-300";
+        }
+      });
+
+      // Update Texts
+      const barrier = barriersData[idx];
+      document.getElementById('txt-before-title').innerText = barrier.beforeLimit;
+      document.getElementById('txt-before-desc').innerText = barrier.beforeDesc;
+      document.getElementById('txt-after-title').innerText = barrier.title.replace("장벽", "돌파구");
+      
+      const bulletsCont = document.getElementById('txt-after-bullets');
+      bulletsCont.innerHTML = barrier.bullets.map(b => `<p class="text-gray-200 text-xs md:text-sm leading-relaxed font-light">${b}</p>`).join('');
+
+      // Reset slider to 50%
+      updateSliderPosition(50);
+    }
+
+    // Draggable logic
+    const sliderContainer = document.getElementById('slider-container');
+    const sliderOverlay = document.getElementById('slider-overlay');
+    const sliderLine = document.getElementById('slider-line');
+    const sliderHandle = document.getElementById('slider-handle');
+    const panelAfter = document.getElementById('panel-after');
+
+    let isDragging = false;
+
+    function updateSliderPosition(pct) {
+      pct = Math.max(0, Math.min(100, pct));
+      sliderOverlay.style.width = `${pct}%`;
+      sliderLine.style.left = `${pct}%`;
+      sliderHandle.style.left = `${pct}%`;
+      
+      // Set fixed panel after width to keep text formatting consistent
+      if (sliderContainer) {
+        panelAfter.style.width = `${sliderContainer.clientWidth}px`;
+      }
+    }
+
+    function handleMove(clientX) {
+      if (!sliderContainer) return;
+      const rect = sliderContainer.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const pct = (x / rect.width) * 100;
+      updateSliderPosition(pct);
+    }
+
+    sliderHandle.addEventListener('mousedown', () => { isDragging = true; });
+    sliderHandle.addEventListener('touchstart', () => { isDragging = true; });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+    window.addEventListener('touchend', () => { isDragging = false; });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      handleMove(e.clientX);
+    });
+    window.addEventListener('touchmove', (e) => {
+      if (!isDragging) return;
+      if (e.touches.length > 0) {
+        handleMove(e.touches[0].clientX);
+      }
+    });
+
+    // Handle container resize to update fixed inner panel width
+    window.addEventListener('resize', () => {
+      if (sliderContainer) {
+        panelAfter.style.width = `${sliderContainer.clientWidth}px`;
+      }
+    });
+    // Set initially
+    setTimeout(() => {
+      if (sliderContainer) {
+        panelAfter.style.width = `${sliderContainer.clientWidth}px`;
+      }
+    }, 500);
+
+    // -------------------------------------------------------------------------
+    // SCROLL STEPPER TIMELINE
+    // -------------------------------------------------------------------------
+    (function initTimelineScroll() {
+      const stepper = document.getElementById('roadmap-stepper');
+      const indicator = document.getElementById('timeline-indicator');
+      
+      window.addEventListener('scroll', () => {
+        if (!stepper || !indicator) return;
+        const rect = stepper.getBoundingClientRect();
+        
+        // Progress of stepper scrolling through viewport
+        const start = window.innerHeight * 0.7;
+        const end = window.innerHeight * 0.9;
+        
+        const totalHeight = rect.height;
+        const scrolled = start - rect.top;
+        
+        const pct = Math.max(0, Math.min(100, (scrolled / (totalHeight - (end - start))) * 100));
+        indicator.style.height = `${pct}%`;
+      });
+    })();
+
+    // -------------------------------------------------------------------------
+    // LOCAL STORAGE Q&A DISCUSSION BOARD
+    // -------------------------------------------------------------------------
+    const seedQuestions = [
+      {
+        id: "seed-1",
+        author: "로봇SW공학과 3학년 김민재",
+        content: "Sim2Real 격차를 줄이기 위해 로보틱스 물리 법칙(PINN)을 AI 모델과 결합할 때, 실제로 학습 수렴 속도가 어느 정도로 향상되나요?",
+        timestamp: new Date(Date.now() - 3600000 * 2).toISOString(),
+      },
+      {
+        id: "seed-2",
+        author: "임베디드 연구실 박서현 교수",
+        content: "엣지 단말에서 돌아가는 딥러닝 경량화 모델(Pruning/Quantization)은 연산 지연 속도를 15ms 이하로 낮추는 것이 필수입니다. 로보가드 실시간 안전망과의 하드웨어 리소스 분배 문제도 고민해야 합니다.",
+        timestamp: new Date(Date.now() - 3600000 * 5).toISOString(),
+      },
+      {
+        id: "seed-3",
+        author: "자율주행학부 이찬우",
+        content: "합성 데이터(SDG) 생성 시, 시뮬레이터에서 만들어진 무한 데이터가 실제 현실 로봇 모터 제어 신호로 들어올 때, 노이즈 필터링은 주로 어떤 알고리즘이 실무에서 활용되나요?",
+        timestamp: new Date(Date.now() - 3600000 * 12).toISOString(),
+      }
+    ];
+
+    function getQuestions() {
+      const data = localStorage.getItem('mock_questions');
+      if (!data) {
+        localStorage.setItem('mock_questions', JSON.stringify(seedQuestions));
+        return seedQuestions;
+      }
+      return JSON.parse(data);
+    }
+
+    function renderQuestions() {
+      const qList = document.getElementById('qna-list');
+      const qCount = document.getElementById('qna-count');
+      if (!qList) return;
+
+      const questions = getQuestions().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      qCount.innerText = questions.length;
+
+      qList.innerHTML = questions.map(q => {
+        const timeStr = new Date(q.timestamp).toLocaleDateString('ko-KR', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+        
+        return `
+          <div class="glass-panel p-5 rounded-2xl border border-gray-800 bg-gray-950/20 flex flex-col gap-3 relative transition-all duration-300">
+            <div class="absolute top-4 right-4 font-mono text-[9px] text-cyan-glow/40 uppercase">
+              ID: ${q.id}
+            </div>
+
+            <div class="flex items-center gap-3 text-xs">
+              <div class="w-7 h-7 rounded-full bg-cyan-glow/10 border border-cyan-glow/20 flex items-center justify-center text-cyan-glow">
+                <i data-lucide="user" class="w-3.5 h-3.5"></i>
+              </div>
+              <div>
+                <div class="font-bold text-gray-200">${escapeHTML(q.author)}</div>
+                <div class="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5">
+                  <i data-lucide="clock" class="w-2.5 h-2.5"></i>
+                  <span>${timeStr}</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-sm text-gray-300 leading-relaxed font-light pl-1 whitespace-pre-line">${escapeHTML(q.content)}</p>
+          </div>
+        `;
+      }).join('');
+
+      // Re-run lucide to render icon nodes
+      lucide.createIcons();
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+      );
+    }
+
+    function handleQnaSubmit(e) {
+      e.preventDefault();
+      
+      const authorInput = document.getElementById('author-input');
+      const contentInput = document.getElementById('content-input');
+      const alertBox = document.getElementById('qna-alert');
+
+      if (!contentInput || !contentInput.value.trim()) return;
+
+      const authorName = authorInput.value.trim() || "익명 학우";
+      const newPost = {
+        id: Math.random().toString(36).substring(2, 9).toUpperCase(),
+        author: authorName,
+        content: contentInput.value.trim(),
+        timestamp: new Date().toISOString()
+      };
+
+      const current = getQuestions();
+      current.push(newPost);
+      localStorage.setItem('mock_questions', JSON.stringify(current));
+
+      // Reset Form
+      authorInput.value = '';
+      contentInput.value = '';
+
+      // Alert success
+      alertBox.className = "p-3 rounded-lg flex items-center gap-2 text-xs font-light bg-emerald-950/30 border border-emerald-500/20 text-emerald-400";
+      alertBox.innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5"></i><span>토론 질문이 실시간으로 등록되었습니다.</span>`;
+      alertBox.classList.remove('hidden');
+      lucide.createIcons();
+
+      setTimeout(() => {
+        alertBox.classList.add('hidden');
+      }, 3000);
+
+      // Re-render
+      renderQuestions();
+    }
+
+    // -------------------------------------------------------------------------
+    // DYNAMIC COMPANY SHOWCASE TABS
+    // -------------------------------------------------------------------------
+    const companiesData = [
+      {
+        list: [
+          {
+            name: "엔비디아 (NVIDIA)",
+            borderClass: "border-l-purple-500",
+            status: "CORE PLATFORM LEADER",
+            statusClass: "text-purple-400",
+            dotClass: "bg-purple-500",
+            desc: "피지컬 AI 시대의 절대 강자입니다. 단순 칩 제조사를 넘어, 로봇이 수만 번 넘어지며 학습할 수 있는 가상 훈련장 '옴니버스(Omniverse)'와 휴머노이드 로봇을 위한 범용 AI 두뇌 '프로젝트 그록(GR00T)'을 발표하며 전 세계 로봇 표준 생태계를 장악하고 있습니다."
+          },
+          {
+            name: "구글 (Google) / 딥마인드",
+            borderClass: "border-l-purple-500",
+            status: "AI BRAIN RESEARCH",
+            statusClass: "text-purple-400",
+            dotClass: "bg-purple-500",
+            desc: "텍스트나 언어만으로 3D 가상 세계를 만들어내는 압도적인 자본력과 데이터 분석력을 바탕으로, 로봇을 위한 거대 행동 모델(VLA) 연구를 선도하고 있습니다."
+          }
+        ]
+      },
+      {
+        list: [
+          {
+            name: "피규어 AI (Figure AI)",
+            borderClass: "border-l-cyan-glow",
+            status: "COMMERCIAL DEPLOYED",
+            statusClass: "text-cyan-glow",
+            dotClass: "bg-cyan-glow animate-pulse",
+            desc: "최근 가장 뜨거운 신흥 강자입니다. 자체 시각-언어-행동 모델인 '헬릭스(Helix)'를 도입하고, 로봇이 하드웨어 고장(부상)을 입더라도 스스로 남은 관절의 토크를 재계산해 균형을 잡는 혁신적인 제어 정책 '벌컨(Vulcan)'을 공개했습니다. 현재 미국 BMW 공장에 투입되어 실증을 진행 중입니다."
+          },
+          {
+            name: "테슬라 (Tesla)",
+            borderClass: "border-l-cyan-glow",
+            status: "MASS PRODUCTION PILOT",
+            statusClass: "text-cyan-glow",
+            dotClass: "bg-cyan-glow",
+            desc: "인간형 로봇 '옵티머스(Optimus)'를 내세워 무서운 속도로 기술력을 끌어올리고 있습니다. 자율주행 자동차를 통해 축적한 어마어마한 현실 공간 데이터와 비전 기술을 로봇에 그대로 이식하고 있다는 점이 가장 큰 무기입니다."
+          }
+        ]
+      },
+      {
+        list: [
+          {
+            name: "두산로보틱스 & 레인보우로보틱스",
+            borderClass: "border-l-success-green",
+            status: "COBOT HARDWARE LEAD",
+            statusClass: "text-success-green",
+            dotClass: "bg-success-green",
+            desc: "전 세계 최상위권의 협동 로봇(Cobot) 및 휴머노이드 하드웨어 기술을 보유한 곳입니다. 피지컬 AI가 적용된 로봇이 사람 옆에서 안전하게 일할 수 있도록 돕는 실물 제조 인프라의 핵심 축을 담당합니다."
+          },
+          {
+            name: "NC AI 컨소시엄 (삼성SDS, 포스코DX 등)",
+            borderClass: "border-l-success-green",
+            status: "SMART FACTORY CONSORTIUM",
+            statusClass: "text-success-green",
+            dotClass: "bg-success-green",
+            desc: "50여 개 산학연이 뭉친 연합군으로, 복잡한 공장이나 물류 현장에서 발생하는 난제를 해결하고 실제 스마트 팩토리 데이터를 다루는 데 집중하고 있습니다."
+          },
+          {
+            name: "LG전자 컨소시엄 (마음AI, KT 등)",
+            borderClass: "border-l-success-green",
+            status: "ZERO LABOR HOME INITIATIVE",
+            statusClass: "text-success-green",
+            dotClass: "bg-success-green",
+            desc: "마음AI, KT 등이 참여하여, 거대한 산업 현장을 넘어 가사 노동이 없는 완벽한 스마트 홈인 '제로 레이버 홈(Zero Labor Home)' 구축을 목표로 독자적 생태계를 만들고 있습니다."
+          }
+        ]
+      }
+    ];
+
+    window.changeCompanyTab = function(idx) {
+      // Toggle buttons class
+      [0, 1, 2].forEach(i => {
+        const btn = document.getElementById(`btn-company-${i}`);
+        if (!btn) return;
+        if (i === idx) {
+          btn.className = "px-5 py-3 rounded-xl text-xs md:text-sm font-medium transition-all duration-300 flex items-center gap-2 cursor-pointer bg-slate-800 text-cyan-glow border border-cyan-glow/30 shadow-lg";
+        } else {
+          btn.className = "px-5 py-3 rounded-xl text-xs md:text-sm font-medium transition-all duration-300 flex items-center gap-2 cursor-pointer bg-slate-950/40 text-gray-500 border border-transparent hover:text-gray-300";
+        }
+      });
+
+      // Render cards
+      const grid = document.getElementById('company-cards-grid');
+      if (!grid) return;
+
+      const data = companiesData[idx];
+      grid.innerHTML = data.list.map(c => `
+        <div class="glass-panel p-6 rounded-2xl border-l-4 ${c.borderClass} bg-gray-950/20 flex flex-col justify-between min-h-[220px]">
+          <div>
+            <h4 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full ${c.dotClass}"></span>
+              <span>${c.name}</span>
+            </h4>
+            <p class="text-gray-300 text-xs md:text-sm leading-relaxed font-light">
+              ${c.desc}
+            </p>
+          </div>
+          <div class="mt-4 text-[9px] font-mono ${c.statusClass}">STATUS: ${c.status}</div>
+        </div>
+      `).join('');
+      
+      lucide.createIcons();
+    };
+
+    // Initial render
+    renderQuestions();
+    changeCompanyTab(0);
+
+  </script>
+</body>
+</html>
